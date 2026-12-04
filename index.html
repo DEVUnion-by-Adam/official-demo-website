@@ -90,6 +90,49 @@
  .mood-result a{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){.navlinks,.navlinks a,.menu span,.mood-option{transition:none!important}}
+
+/* Consistent soft geometry and a clearly layered mobile menu */
+:root{--radius-sm:12px;--radius-md:18px;--radius-lg:26px}
+.order-box{padding:clamp(18px,3vw,30px);background:#f8f8f3;border:1px solid #e1e4d9;border-radius:var(--radius-lg);box-shadow:0 16px 42px rgba(32,36,31,.07)}
+.form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.form-field{min-width:0}
+.form-field input,.form-field select,.form-field textarea{width:100%;min-width:0;min-height:54px;padding:14px 15px;border:1px solid #dfe2d8;border-radius:var(--radius-sm);background:#fff;color:#252a23;font:14px var(--sans);box-shadow:0 2px 7px rgba(32,36,31,.025);appearance:none;-webkit-appearance:none}
+.form-field select{padding-right:42px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2365745d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center}
+.form-field textarea{min-height:100px;resize:vertical}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{outline:none;border-color:#87977b;box-shadow:0 0 0 4px rgba(101,116,93,.13)}
+.form-field label{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#5d6557;margin-bottom:8px}
+.order-heading{align-items:center}
+.order-heading strong{font-size:clamp(23px,2.4vw,30px)}
+.order-submit{border-radius:var(--radius-sm);min-height:56px}
+.order-legal{font-size:11px;line-height:1.7}
+.order-feedback.success,.order-feedback.error{border-radius:var(--radius-sm)}
+.builder-panel{border-radius:var(--radius-lg)}
+.choice{border-radius:999px;padding:11px 15px}
+.mood-option{border-radius:var(--radius-md)}
+.mood-result{border-radius:var(--radius-md)}
+.bread-image,.hero-photo,.feature-photo{border-radius:var(--radius-lg)}
+.tag,.photo-note{border-radius:999px}
+.btn,.nav-cta{border-radius:999px}
+.menu{width:48px;height:48px;border:1px solid #d9ded2;border-radius:50%;background:#fff;box-shadow:0 5px 18px rgba(32,36,31,.10);color:var(--ink);display:none;align-items:center;justify-content:center;flex-direction:column;gap:5px;cursor:pointer;position:relative;z-index:32;transition:background .25s,box-shadow .25s,transform .25s}
+.menu:hover{background:#e8eddf;box-shadow:0 7px 22px rgba(32,36,31,.15);transform:translateY(-1px)}
+.menu span{width:18px;height:2px;background:#283027;border-radius:10px}
+@media(max-width:760px){
+ .menu{display:flex}
+ .nav{z-index:50;background:rgba(248,247,241,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+ .navlinks,.navlinks.open{position:fixed!important;inset:0!important;z-index:30!important;width:100%;height:100dvh;min-height:100vh;padding:112px 9vw 48px!important;display:flex!important;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0!important;background:#f3f0e8!important;background-image:radial-gradient(ellipse at 85% 12%,rgba(190,201,176,.32),transparent 42%)!important;opacity:0;visibility:hidden;clip-path:circle(0 at calc(100% - 44px) 42px);transition:clip-path .55s cubic-bezier(.77,0,.18,1),opacity .25s,visibility .55s;border:0!important;overflow-y:auto}
+ .navlinks.open{opacity:1;visibility:visible;clip-path:circle(150% at calc(100% - 44px) 42px)}
+ .navlinks a{width:100%;padding:17px 0!important;border-bottom:1px solid #d9d8cd;font:600 clamp(30px,8vw,46px)/1.15 var(--serif)!important;letter-spacing:-.04em;opacity:0;transform:translateY(12px);transition:transform .35s ease,opacity .35s ease,color .2s}
+ .navlinks.open a{opacity:1;transform:translateY(0)}
+ .navlinks.open a:nth-child(1){transition-delay:.08s}.navlinks.open a:nth-child(2){transition-delay:.13s}.navlinks.open a:nth-child(3){transition-delay:.18s}.navlinks.open a:nth-child(4){transition-delay:.23s}
+ .order-box{padding:19px;border-radius:20px}
+ .form-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .form-wide{grid-column:auto}
+ .form-field input,.form-field select,.form-field textarea{font-size:16px;min-height:54px}
+ .order-heading{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+ .backend-status{text-align:left;max-width:none}
+}
+body.menu-open{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.navlinks,.navlinks a,.menu span{transition:none!important}}
 </style>
 </head>
 <body>
