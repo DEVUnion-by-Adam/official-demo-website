@@ -293,18 +293,33 @@ document.getElementById('order-form').addEventListener('submit',async event=>{
   pickup.value=localDate;
   button.disabled=false;
   button.textContent='Bestellanfrage senden';
+  // Send a normal HTML form POST to FormSubmit, like its documented basic example.
+  let mailFrame=document.getElementById('formsubmit-frame');
+  if(!mailFrame){
+   mailFrame=document.createElement('iframe');
+   mailFrame.name='formsubmit-frame';
+   mailFrame.id='formsubmit-frame';
+   mailFrame.title='E-Mail-Versand';
+   mailFrame.width='0';
+   mailFrame.height='0';
+   mailFrame.style.cssText='position:absolute;width:1px;height:1px;left:-10000px;border:0';
+   document.body.appendChild(mailFrame);
+  }
   const mailForm=document.createElement('form');
   mailForm.method='POST';
   mailForm.action='https://formsubmit.co/adam_kraus@icloud.com';
-  mailForm.style.display='none';
+  mailForm.target='formsubmit-frame';
+  mailForm.acceptCharset='UTF-8';
+  mailForm.style.cssText='position:absolute;left:-10000px;top:0;width:1px;height:1px;overflow:hidden';
   const mailFields={
    _subject:'Neue Brotbestellung #'+order.order_number+' · MORGENKRUST',
    _template:'table',
+   _captcha:'false',
    _replyto:payload.customer_email,
    _next:'https://devunion-by-adam.github.io/official-demo-website/?bestellung='+encodeURIComponent(order.order_number),
    Bestellnummer:order.order_number,
-   Name:payload.customer_name,
-   E_Mail:payload.customer_email,
+   name:payload.customer_name,
+   email:payload.customer_email,
    Telefon:payload.customer_phone||'Nicht angegeben',
    Abholtag:payload.pickup_date,
    Anzahl:String(payload.quantity),
@@ -323,6 +338,10 @@ document.getElementById('order-form').addEventListener('submit',async event=>{
   });
   document.body.appendChild(mailForm);
   mailForm.submit();
+  mailForm.remove();
+  feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert. Die E-Mail wurde an FormSubmit übergeben; die Zustellung kann hier nicht bestätigt werden. Gesamtpreis: '+Number(order.total_price).toFixed(2).replace('.',',')+' €.';
+  feedback.classList.add('success');
+  
  }catch(error){
   feedback.textContent=error.message||'Verbindung fehlgeschlagen. Bitte versuche es erneut.';
   feedback.classList.add('error');
