@@ -115,7 +115,7 @@ async function loadBakeryBackend(){
 }
 function updateBread(){
  const base=serverBasePrice+(selected.basis==='Roggen'?.20:selected.basis==='Dinkel'?.60:0);
- const price=base+selected.extraPrice+selected.sizePrice;
+ const price=(base+selected.extraPrice+selected.sizePrice)*Number(document.getElementById('quantity')?.value||1);
  document.getElementById('result-name').textContent=selected.basis+' · '+selected.extra;
  document.getElementById('result-detail').textContent=selected.size+' · frisch für dich gebacken';
  document.getElementById('result-price').textContent=price.toFixed(2).replace('.',',')+' €';
