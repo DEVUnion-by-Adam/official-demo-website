@@ -338,7 +338,6 @@ document.getElementById('order-form').addEventListener('submit',async event=>{
   });
   document.body.appendChild(mailForm);
   mailForm.submit();
-  mailForm.remove();
   feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert. Die E-Mail wurde an FormSubmit übergeben; die Zustellung kann hier nicht bestätigt werden. Gesamtpreis: '+Number(order.total_price).toFixed(2).replace('.',',')+' €.';
   feedback.classList.add('success');
   
