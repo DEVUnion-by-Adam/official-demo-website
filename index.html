@@ -293,7 +293,12 @@ document.getElementById('order-form').addEventListener('submit',async event=>{
   pickup.value=localDate;
   button.disabled=false;
   button.textContent='Bestellanfrage senden';
-  const mailPayload={
+  const mailForm=document.createElement('form');
+  mailForm.method='POST';
+  mailForm.action='https://formsubmit.co/adam_kraus@icloud.com';
+  mailForm.target='formsubmit-silent-frame';
+  mailForm.style.display='none';
+  const mailFields={
    _subject:'Neue Brotbestellung #'+order.order_number+' · MORGENKRUST',
    _template:'table',
    _replyto:payload.customer_email,
@@ -302,36 +307,33 @@ document.getElementById('order-form').addEventListener('submit',async event=>{
    E_Mail:payload.customer_email,
    Telefon:payload.customer_phone||'Nicht angegeben',
    Abholtag:payload.pickup_date,
-   Anzahl:payload.quantity,
+   Anzahl:String(payload.quantity),
    Mehl:payload.configuration.flour,
    Extra:payload.configuration.extra,
    Groesse:payload.configuration.size,
    Gesamtpreis:Number(order.total_price).toFixed(2)+' EUR',
    Notiz:payload.note||'Keine'
   };
-  const mailController=new AbortController();
-  const mailTimeout=setTimeout(()=>mailController.abort(),8000);
-  try{
-   const mailResponse=await fetch('https://formsubmit.co/ajax/adam_kraus@icloud.com',{
-    method:'POST',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify(mailPayload),
-    signal:mailController.signal
-   });
-   const mailResult=await mailResponse.json();
-   if(mailResponse.ok&&(mailResult.success===true||mailResult.success==='true')){
-    feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert. Die E-Mail-Benachrichtigung wurde versendet. Gesamtpreis: '+Number(order.total_price).toFixed(2).replace('.',',')+' €.';
-   }else{
-    const serviceMessage=typeof mailResult.message==='string'&&mailResult.message.trim()?mailResult.message.trim():'FormSubmit hat keine genaue Fehlermeldung zurückgegeben.';
-    feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert, aber die E-Mail wurde nicht versendet. FormSubmit meldet: '+serviceMessage;
-    feedback.classList.remove('success');
-    feedback.classList.add('error');
-   }
-  }catch(mailError){
-   feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert. Der E-Mail-Dienst antwortet gerade nicht. Die Bestellung bleibt sicher gespeichert.';
-  }finally{
-   clearTimeout(mailTimeout);
+  Object.entries(mailFields).forEach(([name,value])=>{
+   const field=document.createElement('input');
+   field.type='hidden';
+   field.name=name;
+   field.value=String(value);
+   mailForm.appendChild(field);
+  });
+  let mailFrame=document.querySelector('iframe[name="formsubmit-silent-frame"]');
+  if(!mailFrame){
+   mailFrame=document.createElement('iframe');
+   mailFrame.name='formsubmit-silent-frame';
+   mailFrame.title='FormSubmit Versand';
+   mailFrame.hidden=true;
+   document.body.appendChild(mailFrame);
   }
+  document.body.appendChild(mailForm);
+  mailForm.submit();
+  mailForm.remove();
+  feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert. Die E-Mail-Benachrichtigung wurde an FormSubmit übergeben. Gesamtpreis: '+Number(order.total_price).toFixed(2).replace('.',',')+' €.';
+  feedback.classList.add('success');
  }catch(error){
   feedback.textContent=error.message||'Verbindung fehlgeschlagen. Bitte versuche es erneut.';
   feedback.classList.add('error');
