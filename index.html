@@ -322,7 +322,10 @@ document.getElementById('order-form').addEventListener('submit',async event=>{
    if(mailResponse.ok&&(mailResult.success===true||mailResult.success==='true')){
     feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert. Die E-Mail-Benachrichtigung wurde versendet. Gesamtpreis: '+Number(order.total_price).toFixed(2).replace('.',',')+' €.';
    }else{
-    feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert. FormSubmit hat den E-Mail-Versand noch nicht bestätigt. Bitte prüfe die Aktivierung.';
+    const serviceMessage=typeof mailResult.message==='string'&&mailResult.message.trim()?mailResult.message.trim():'FormSubmit hat keine genaue Fehlermeldung zurückgegeben.';
+    feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert, aber die E-Mail wurde nicht versendet. FormSubmit meldet: '+serviceMessage;
+    feedback.classList.remove('success');
+    feedback.classList.add('error');
    }
   }catch(mailError){
    feedback.textContent='Anfrage #'+order.order_number+' ist gespeichert. Der E-Mail-Dienst antwortet gerade nicht. Die Bestellung bleibt sicher gespeichert.';
