@@ -286,7 +286,38 @@ document.getElementById('order-form').addEventListener('submit',async event=>{
   const response=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'application/json','apikey':API_KEY},body:JSON.stringify(payload)});
   const result=await response.json();
   if(!response.ok||!result.success)throw new Error(result.error||'Die Anfrage konnte nicht gespeichert werden.');
-  feedback.textContent='Anfrage #'+result.order.order_number+' ist gespeichert. Gesamtpreis: '+Number(result.order.total_price).toFixed(2).replace('.',',')+' €. Die Backstube meldet sich zur Bestätigung.';
+  const order=result.order;
+  const mailPayload={
+   _subject:'Neue Brotbestellung #'+order.order_number+' · MORGENKRUST',
+   _template:'table',
+   _replyto:payload.customer_email,
+   Bestellnummer:order.order_number,
+   Name:payload.customer_name,
+   E_Mail:payload.customer_email,
+   Telefon:payload.customer_phone||'Nicht angegeben',
+   Abholtag:payload.pickup_date,
+   Anzahl:payload.quantity,
+   Mehl:payload.configuration.flour,
+   Extra:payload.configuration.extra,
+   Groesse:payload.configuration.size,
+   Gesamtpreis:Number(order.total_price).toFixed(2)+' EUR',
+   Notiz:payload.note||'Keine'
+  };
+  let emailSent=false;
+  try{
+   const mailResponse=await fetch('https://formsubmit.co/ajax/adam_kraus@icloud.com',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(mailPayload)
+   });
+   const mailResult=await mailResponse.json();
+   emailSent=mailResponse.ok&&(mailResult.success===true||mailResult.success==='true');
+  }catch(mailError){
+   console.warn('FormSubmit notification failed',mailError);
+  }
+  feedback.textContent=emailSent
+   ? 'Anfrage #'+order.order_number+' ist gespeichert und die E-Mail-Benachrichtigung wurde an die Backstube gesendet. Gesamtpreis: '+Number(order.total_price).toFixed(2).replace('.',',')+' €.'
+   : 'Anfrage #'+order.order_number+' ist in der Backstube gespeichert. Die E-Mail-Benachrichtigung konnte gerade nicht bestätigt werden. Bitte prüfe die Aktivierung von FormSubmit. Gesamtpreis: '+Number(order.total_price).toFixed(2).replace('.',',')+' €.';
   feedback.classList.add('success');
   form.reset();
   pickup.value=localDate;
